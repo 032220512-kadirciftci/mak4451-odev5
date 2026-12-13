@@ -1,0 +1,1273 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MAK4451 · Senaryo D — Renk Analizi ve Hata Tespiti</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --primary: #1e3a5f;
+      --primary-light: #2b548a;
+      --accent: #0ea5e9;
+      --border: #dce3ec;
+      --text: #1e293b;
+      --muted: #64748b;
+      --ok-bg: #dcfce7;
+      --ok-text: #166534;
+      --ok-border: #86efac;
+      --nok-bg: #fee2e2;
+      --nok-text: #991b1b;
+      --nok-border: #fca5a5;
+      --radius: 10px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      font-size: 14px;
+    }
+
+    header {
+      background: var(--primary);
+      color: #ffffff;
+      padding: 16px 24px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+    }
+
+    .api-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    .api-bar label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+    .api-bar input, .api-bar select {
+      background: #ffffff;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 0.82rem;
+    }
+    .api-bar input { width: 220px; }
+    .btn-ghost {
+      background: rgba(255,255,255,0.16);
+      color: #ffffff;
+      border: 1px solid rgba(255,255,255,0.28);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .btn-ghost:hover { background: rgba(255,255,255,0.25); }
+
+    main {
+      max-width: 1280px;
+      margin: 20px auto;
+      padding: 0 20px 36px;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      main { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+    .card-title {
+      margin: 0 0 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+    .step-pill {
+      background: #e0f2fe;
+      color: #0369a1;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .col { flex: 1; min-width: 160px; }
+
+    label.field-label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    select, input[type="number"], input[type="text"] {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.88rem;
+      background: #ffffff;
+      color: var(--text);
+    }
+    input[type="range"] { width: 100%; accent-color: var(--primary); }
+    input[type="color"] {
+      width: 48px;
+      height: 36px;
+      padding: 2px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      cursor: pointer;
+      background: #fff;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 7px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.05s ease;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary { background: var(--primary); color: #ffffff; }
+    .btn-primary:hover { background: var(--primary-light); }
+    .btn-secondary { background: #e2e8f0; color: var(--text); }
+    .btn-secondary:hover { background: #cbd5e1; }
+    .btn-accent { background: #0284c7; color: #ffffff; }
+    .btn-accent:hover { background: #0369a1; }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .dropzone {
+      border: 2px dashed #94a3b8;
+      border-radius: 8px;
+      padding: 18px;
+      text-align: center;
+      background: var(--surface-alt);
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--primary);
+      background: #eff6ff;
+    }
+    .dropzone p { margin: 4px 0 0; font-size: 0.82rem; color: var(--muted); }
+
+    .canvas-wrap {
+      position: relative;
+      margin-top: 12px;
+      background: #0f172a;
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 240px;
+      border: 1px solid var(--border);
+    }
+    canvas#previewCanvas {
+      max-width: 100%;
+      max-height: 420px;
+      display: block;
+      cursor: crosshair;
+    }
+    .canvas-placeholder {
+      color: #94a3b8;
+      font-size: 0.88rem;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .calib-status {
+      font-size: 0.82rem;
+      padding: 8px 10px;
+      border-radius: 6px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .decision-banner {
+      padding: 16px;
+      border-radius: 9px;
+      border: 2px solid var(--border);
+      background: var(--surface-alt);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .decision-banner.ok {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+    .decision-banner.nok {
+      background: var(--nok-bg);
+      border-color: var(--nok-border);
+      color: var(--nok-text);
+    }
+    .decision-badge {
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+    .decision-meta { text-align: right; font-size: 0.85rem; }
+
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .swatch-box {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      background: var(--surface-alt);
+    }
+    .swatch-color {
+      height: 54px;
+      border-radius: 6px;
+      border: 1px solid rgba(0,0,0,0.15);
+      margin-bottom: 8px;
+    }
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.8rem;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .metric-item {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      text-align: center;
+    }
+    .metric-label { font-size: 0.74rem; color: var(--muted); font-weight: 600; }
+    .metric-val { font-size: 1.08rem; font-weight: 700; color: var(--primary); margin-top: 2px; }
+
+    .gemini-box {
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 0.86rem;
+      margin-top: 10px;
+    }
+    .gemini-box.error {
+      background: var(--nok-bg);
+      border-color: var(--nok-border);
+      color: var(--nok-text);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+      margin-top: 10px;
+    }
+    th, td {
+      border-bottom: 1px solid var(--border);
+      padding: 7px 8px;
+      text-align: left;
+    }
+    th {
+      background: var(--surface-alt);
+      color: var(--primary);
+      font-weight: 700;
+    }
+    .pill-ok {
+      background: var(--ok-bg); color: var(--ok-text);
+      padding: 2px 7px; border-radius: 999px; font-weight: 700; font-size: 0.74rem;
+    }
+    .pill-nok {
+      background: var(--nok-bg); color: var(--nok-text);
+      padding: 2px 7px; border-radius: 999px; font-weight: 700; font-size: 0.74rem;
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+      z-index: 999;
+      display: none;
+    }
+    .hidden { display: none !important; }
+    .helper-text { font-size: 0.78rem; color: var(--muted); margin: 4px 0 0; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1>MAK4451 · Senaryo D — Renk Analizi ve Sapma Tespiti</h1>
+        <p>Piksel Ortalaması · Beyaz Kağıt Kalibrasyonu · RGB → CIE L*a*b* · ΔE Ölçümü + Gemini API İkinci Görüş</p>
+      </div>
+      <div class="api-bar">
+        <label for="apiKeyInput">Gemini API Anahtarı:</label>
+        <input type="password" id="apiKeyInput" placeholder="AIza... (çalışma anında girin)" autocomplete="off">
+        <button type="button" class="btn-ghost" id="toggleKeyBtn">Göster</button>
+        <select id="modelSelect" aria-label="Gemini Modeli">
+          <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+          <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <div class="card">
+        <h2 class="card-title">
+          <span>1. Işık Kalibrasyonu (Beyaz Kağıt Referansı)</span>
+          <span class="step-pill">Ön İşleme</span>
+        </h2>
+        <div class="row">
+          <div class="col">
+            <label class="field-label" for="whiteRefInput">Ayrı Beyaz Kağıt Fotoğrafı Yükle</label>
+            <input type="file" id="whiteRefInput" accept="image/*">
+          </div>
+          <div style="display:flex; gap:8px; align-items:flex-end;">
+            <button type="button" class="btn btn-secondary btn-sm" id="pickWhiteFromTestBtn">Test Fotoğrafından Beyaz Seç</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="resetCalibBtn">Sıfırla</button>
+          </div>
+        </div>
+        <div class="calib-status">
+          <span id="calibInfo">Kalibrasyon yok (Ham RGB kullanılıyor).</span>
+          <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer;">
+            <input type="checkbox" id="useCalibCheckbox" disabled>
+            <span>Kalibrasyonu Uygula</span>
+          </label>
+        </div>
+        <p class="helper-text">Aynı ışık altında çekilmiş beyaz kağıttan alınan (R, G, B) ortalaması ile kazanç çarpanları (255/R<sub>w</sub>, 255/G<sub>w</sub>, 255/B<sub>w</sub>) hesaplanır.</p>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">
+          <span>2. Referans Renk &amp; Tolerans (ΔE Eşiği)</span>
+          <span class="step-pill">Referans</span>
+        </h2>
+        <div class="row">
+          <div class="col">
+            <label class="field-label" for="presetSelect">Hazır Referans Sınıfı</label>
+            <select id="presetSelect">
+              <option value="custom">Özel Renk Seçimi</option>
+              <option value="red_tape" selected>Kırmızı Bant (#C82828)</option>
+              <option value="blue_cable">Mavi Elektrik Kablosu (#1E5AA8)</option>
+              <option value="yellow_postit">Sarı Post-it (#F2C94C)</option>
+              <option value="green_pen">Yeşil İşaret Kalemi (#2E8B57)</option>
+              <option value="orange_tape">Turuncu Güvenlik Bandı (#E66C2C)</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="refColorPicker">Renk Seçici</label>
+            <input type="color" id="refColorPicker" value="#c82828">
+          </div>
+          <div class="col">
+            <label class="field-label" for="refClassInput">Sınıf Adı</label>
+            <input type="text" id="refClassInput" value="Kırmızı Bant">
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col">
+            <label class="field-label" for="refPhotoInput">Veya Referans Renk Kartından Örnekle</label>
+            <input type="file" id="refPhotoInput" accept="image/*">
+          </div>
+          <div class="col">
+            <label class="field-label" for="deltaMethodSelect">ΔE Formülü</label>
+            <select id="deltaMethodSelect">
+              <option value="ciede2000" selected>CIEDE2000 (ΔE₀₀)</option>
+              <option value="cie76">CIE76 (ΔE*ab)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row" style="margin-bottom:0;">
+          <div class="col">
+            <label class="field-label" for="thresholdSlider">
+              Kabul Eşiği (OK / NOK): <strong id="thresholdVal">10.0</strong> ΔE
+            </label>
+            <input type="range" id="thresholdSlider" min="1" max="25" step="0.5" value="10">
+          </div>
+          <div class="mono" id="refColorReadout" style="min-width:210px;">
+            RGB(200, 40, 40) | Lab(44.7, 62.1, 41.2)
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">
+          <span>3. Test Fotoğrafı Yükleme &amp; Bölge Seçimi (ROI)</span>
+          <span class="step-pill">Girdi</span>
+        </h2>
+        <div class="dropzone" id="dropzone">
+          <strong>Fotoğraf Seçmek İçin Tıklayın veya Sürükleyip Bırakın</strong>
+          <p>PNG, JPG, WEBP desteklenir. Yüklendikten sonra fareyle analiz bölgesini (ROI) çizebilirsiniz.</p>
+          <input type="file" id="testImageInput" accept="image/*" class="hidden">
+        </div>
+
+        <div class="canvas-wrap" id="canvasWrap">
+          <div class="canvas-placeholder" id="canvasPlaceholder">Henüz test fotoğrafı yüklenmedi.</div>
+          <canvas id="previewCanvas" class="hidden"></canvas>
+        </div>
+
+        <div class="row" style="margin-top:12px; margin-bottom:0; justify-content:space-between;">
+          <span class="helper-text" id="roiInfo">ROI: Merkez %30×%30 otomatik alan</span>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn btn-secondary btn-sm" id="resetRoiBtn" disabled>Merkez ROI</button>
+            <button type="button" class="btn btn-primary" id="analyzeBtn" disabled>Analiz Et</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="card">
+        <h2 class="card-title">
+          <span>4. Sonuç Paneli (Karar &amp; Renk Sapması)</span>
+          <span class="step-pill">Ölçüm</span>
+        </h2>
+
+        <div class="decision-banner" id="decisionBanner">
+          <div>
+            <div style="font-size:0.78rem; font-weight:700; text-transform:uppercase; opacity:0.8;">Sistem Kararı</div>
+            <div class="decision-badge" id="decisionBadge">BEKLENİYOR</div>
+          </div>
+          <div class="decision-meta">
+            <div><strong>ΔE Farkı:</strong> <span id="deltaEOut">—</span></div>
+            <div><strong>Uyum / Güven:</strong> <span id="confidenceOut">—</span></div>
+            <div><strong>Eşik:</strong> <span id="thresholdOut">≤ 10.0</span></div>
+          </div>
+        </div>
+
+        <div class="swatch-grid">
+          <div class="swatch-box">
+            <div style="font-size:0.78rem; font-weight:700; color:var(--muted); margin-bottom:6px;">Referans Renk (<span id="refClassLabel">Kırmızı Bant</span>)</div>
+            <div class="swatch-color" id="refSwatch" style="background:#c82828;"></div>
+            <div class="mono" id="refMetricsText">HEX: #C82828<br>RGB: 200, 40, 40<br>Lab: 44.7, 62.1, 41.2</div>
+          </div>
+          <div class="swatch-box">
+            <div style="font-size:0.78rem; font-weight:700; color:var(--muted); margin-bottom:6px;">Ölçülen Renk (ROI Ortalaması)</div>
+            <div class="swatch-color" id="measuredSwatch" style="background:#e2e8f0;"></div>
+            <div class="mono" id="measuredMetricsText">HEX: —<br>RGB: —<br>Lab: —</div>
+          </div>
+        </div>
+
+        <div class="metrics-grid">
+          <div class="metric-item">
+            <div class="metric-label">ΔL* (Parlaklık Farkı)</div>
+            <div class="metric-val" id="dLOut">—</div>
+          </div>
+          <div class="metric-item">
+            <div class="metric-label">Δa* (Kırmızı–Yeşil)</div>
+            <div class="metric-val" id="daOut">—</div>
+          </div>
+          <div class="metric-item">
+            <div class="metric-label">Δb* (Sarı–Mavi)</div>
+            <div class="metric-val" id="dbOut">—</div>
+          </div>
+        </div>
+
+        <div style="border-top:1px solid var(--border); padding-top:12px;">
+          <div class="row" style="justify-content:space-between; margin-bottom:6px;">
+            <strong style="color:var(--primary); font-size:0.92rem;">Gemini API İkinci Görüş</strong>
+            <button type="button" class="btn btn-accent btn-sm" id="geminiBtn" disabled>Gemini ile İkinci Görüş Al</button>
+          </div>
+          <div class="gemini-box" id="geminiResultBox">
+            Fotoğraf analiz edildikten ve üst alana Gemini API anahtarı girildikten sonra ikinci görüş alınabilir.
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">
+          <span>5. Doğruluk Test Tablosu Kaydedici</span>
+          <span class="step-pill" id="accuracyBadge">Doğruluk: 0 / 0 (—)</span>
+        </h2>
+        <div class="row">
+          <div class="col">
+            <label class="field-label" for="expectedSelect">Bu Fotoğraf İçin Beklenen Durum</label>
+            <select id="expectedSelect">
+              <option value="OK">OK (Referansa Uygun)</option>
+              <option value="NOK">NOK (Hatalı / Sapma Var)</option>
+            </select>
+          </div>
+          <div style="display:flex; gap:8px; align-items:flex-end;">
+            <button type="button" class="btn btn-primary btn-sm" id="addToTableBtn" disabled>Tabloya Ekle</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="exportCsvBtn" disabled>CSV İndir</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="clearTableBtn" disabled>Temizle</button>
+          </div>
+        </div>
+
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Fotoğraf</th>
+                <th>Beklenen</th>
+                <th>Sistem</th>
+                <th>ΔE</th>
+                <th>Doğru?</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="testTableBody">
+              <tr>
+                <td colspan="7" style="text-align:center; color:var(--muted);">Henüz test kaydı eklenmedi.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      const PRESETS = {
+        red_tape: { name: "Kırmızı Bant", hex: "#C82828" },
+        blue_cable: { name: "Mavi Elektrik Kablosu", hex: "#1E5AA8" },
+        yellow_postit: { name: "Sarı Post-it", hex: "#F2C94C" },
+        green_pen: { name: "Yeşil İşaret Kalemi", hex: "#2E8B57" },
+        orange_tape: { name: "Turuncu Güvenlik Bandı", hex: "#E66C2C" }
+      };
+
+      const state = {
+        calibGain: null,
+        useCalib: false,
+        pickingWhiteMode: false,
+        refColor: { r: 200, g: 40, b: 40, hex: "#C82828", name: "Kırmızı Bant" },
+        threshold: 10.0,
+        method: "ciede2000",
+        testImage: null,
+        testFileName: "",
+        roi: null,
+        dragging: false,
+        dragStart: null,
+        lastResult: null,
+        testRows: []
+      };
+
+      const apiKeyInput = document.getElementById("apiKeyInput");
+      const toggleKeyBtn = document.getElementById("toggleKeyBtn");
+      const modelSelect = document.getElementById("modelSelect");
+
+      const whiteRefInput = document.getElementById("whiteRefInput");
+      const pickWhiteFromTestBtn = document.getElementById("pickWhiteFromTestBtn");
+      const resetCalibBtn = document.getElementById("resetCalibBtn");
+      const calibInfo = document.getElementById("calibInfo");
+      const useCalibCheckbox = document.getElementById("useCalibCheckbox");
+
+      const presetSelect = document.getElementById("presetSelect");
+      const refColorPicker = document.getElementById("refColorPicker");
+      const refClassInput = document.getElementById("refClassInput");
+      const refPhotoInput = document.getElementById("refPhotoInput");
+      const deltaMethodSelect = document.getElementById("deltaMethodSelect");
+      const thresholdSlider = document.getElementById("thresholdSlider");
+      const thresholdVal = document.getElementById("thresholdVal");
+      const refColorReadout = document.getElementById("refColorReadout");
+
+      const dropzone = document.getElementById("dropzone");
+      const testImageInput = document.getElementById("testImageInput");
+      const canvasPlaceholder = document.getElementById("canvasPlaceholder");
+      const previewCanvas = document.getElementById("previewCanvas");
+      const ctx = previewCanvas.getContext("2d", { willReadFrequently: true });
+      const roiInfo = document.getElementById("roiInfo");
+      const resetRoiBtn = document.getElementById("resetRoiBtn");
+      const analyzeBtn = document.getElementById("analyzeBtn");
+
+      const decisionBanner = document.getElementById("decisionBanner");
+      const decisionBadge = document.getElementById("decisionBadge");
+      const deltaEOut = document.getElementById("deltaEOut");
+      const confidenceOut = document.getElementById("confidenceOut");
+      const thresholdOut = document.getElementById("thresholdOut");
+      const refClassLabel = document.getElementById("refClassLabel");
+      const refSwatch = document.getElementById("refSwatch");
+      const refMetricsText = document.getElementById("refMetricsText");
+      const measuredSwatch = document.getElementById("measuredSwatch");
+      const measuredMetricsText = document.getElementById("measuredMetricsText");
+      const dLOut = document.getElementById("dLOut");
+      const daOut = document.getElementById("daOut");
+      const dbOut = document.getElementById("dbOut");
+
+      const geminiBtn = document.getElementById("geminiBtn");
+      const geminiResultBox = document.getElementById("geminiResultBox");
+
+      const expectedSelect = document.getElementById("expectedSelect");
+      const addToTableBtn = document.getElementById("addToTableBtn");
+      const exportCsvBtn = document.getElementById("exportCsvBtn");
+      const clearTableBtn = document.getElementById("clearTableBtn");
+      const testTableBody = document.getElementById("testTableBody");
+      const accuracyBadge = document.getElementById("accuracyBadge");
+      const toastEl = document.getElementById("toast");
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.style.display = "block";
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { toastEl.style.display = "none"; }, 2800);
+      }
+
+      function hexToRgb(hex) {
+        const clean = hex.replace("#", "");
+        return {
+          r: parseInt(clean.substring(0, 2), 16),
+          g: parseInt(clean.substring(2, 4), 16),
+          b: parseInt(clean.substring(4, 6), 16)
+        };
+      }
+
+      function rgbToHex(r, g, b) {
+        const toH = (v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0").toUpperCase();
+        return "#" + toH(r) + toH(g) + toH(b);
+      }
+
+      function rgbToLab(r, g, b) {
+        let sr = r / 255, sg = g / 255, sb = b / 255;
+        sr = sr > 0.04045 ? Math.pow((sr + 0.055) / 1.055, 2.4) : sr / 12.92;
+        sg = sg > 0.04045 ? Math.pow((sg + 0.055) / 1.055, 2.4) : sg / 12.92;
+        sb = sb > 0.04045 ? Math.pow((sb + 0.055) / 1.055, 2.4) : sb / 12.92;
+
+        const x = (sr * 0.4124564 + sg * 0.3575761 + sb * 0.1804375) / 0.95047;
+        const y = (sr * 0.2126729 + sg * 0.7151522 + sb * 0.0721750) / 1.00000;
+        const z = (sr * 0.0193339 + sg * 0.1191920 + sb * 0.9503041) / 1.08883;
+
+        const f = (t) => t > 0.008856 ? Math.cbrt(t) : (7.787 * t) + (16 / 116);
+        const fx = f(x), fy = f(y), fz = f(z);
+
+        return {
+          L: (116 * fy) - 16,
+          a: 500 * (fx - fy),
+          b: 200 * (fy - fz)
+        };
+      }
+
+      function deltaE76(lab1, lab2) {
+        const dL = lab1.L - lab2.L;
+        const da = lab1.a - lab2.a;
+        const db = lab1.b - lab2.b;
+        return Math.sqrt(dL * dL + da * da + db * db);
+      }
+
+      function deltaE2000(lab1, lab2) {
+        const rad = (deg) => (deg * Math.PI) / 180;
+        const deg = (r) => (r * 180) / Math.PI;
+
+        const C1 = Math.sqrt(lab1.a * lab1.a + lab1.b * lab1.b);
+        const C2 = Math.sqrt(lab2.a * lab2.a + lab2.b * lab2.b);
+        const Cbar = (C1 + C2) / 2;
+        const Cbar7 = Math.pow(Cbar, 7);
+        const G = 0.5 * (1 - Math.sqrt(Cbar7 / (Cbar7 + Math.pow(25, 7))));
+
+        const a1p = (1 + G) * lab1.a;
+        const a2p = (1 + G) * lab2.a;
+        const C1p = Math.sqrt(a1p * a1p + lab1.b * lab1.b);
+        const C2p = Math.sqrt(a2p * a2p + lab2.b * lab2.b);
+
+        const hPrime = (b, ap) => {
+          if (b === 0 && ap === 0) return 0;
+          const h = deg(Math.atan2(b, ap));
+          return h >= 0 ? h : h + 360;
+        };
+        const h1p = hPrime(lab1.b, a1p);
+        const h2p = hPrime(lab2.b, a2p);
+
+        const dLp = lab2.L - lab1.L;
+        const dCp = C2p - C1p;
+        let dhp = 0;
+        if (C1p * C2p !== 0) {
+          if (Math.abs(h2p - h1p) <= 180) dhp = h2p - h1p;
+          else if (h2p - h1p > 180) dhp = h2p - h1p - 360;
+          else dhp = h2p - h1p + 360;
+        }
+        const dHp = 2 * Math.sqrt(C1p * C2p) * Math.sin(rad(dhp / 2));
+
+        const Lbarp = (lab1.L + lab2.L) / 2;
+        const Cbarp = (C1p + C2p) / 2;
+        let hbarp = h1p + h2p;
+        if (C1p * C2p !== 0) {
+          if (Math.abs(h1p - h2p) <= 180) hbarp = (h1p + h2p) / 2;
+          else if (h1p + h2p < 360) hbarp = (h1p + h2p + 360) / 2;
+          else hbarp = (h1p + h2p - 360) / 2;
+        }
+
+        const T = 1
+          - 0.17 * Math.cos(rad(hbarp - 30))
+          + 0.24 * Math.cos(rad(2 * hbarp))
+          + 0.32 * Math.cos(rad(3 * hbarp + 6))
+          - 0.20 * Math.cos(rad(4 * hbarp - 63));
+
+        const dTheta = 30 * Math.exp(-Math.pow((hbarp - 275) / 25, 2));
+        const Cbarp7 = Math.pow(Cbarp, 7);
+        const RC = 2 * Math.sqrt(Cbarp7 / (Cbarp7 + Math.pow(25, 7)));
+        const L50 = Math.pow(Lbarp - 50, 2);
+        const SL = 1 + (0.015 * L50) / Math.sqrt(20 + L50);
+        const SC = 1 + 0.045 * Cbarp;
+        const SH = 1 + 0.015 * Cbarp * T;
+        const RT = -Math.sin(rad(2 * dTheta)) * RC;
+
+        return Math.sqrt(
+          Math.pow(dLp / SL, 2) +
+          Math.pow(dCp / SC, 2) +
+          Math.pow(dHp / SH, 2) +
+          RT * (dCp / SC) * (dHp / SH)
+        );
+      }
+
+      function updateReferenceDisplay() {
+        const { r, g, b, hex, name } = state.refColor;
+        const lab = rgbToLab(r, g, b);
+        refColorReadout.textContent = `RGB(${r}, ${g}, ${b}) | Lab(${lab.L.toFixed(1)}, ${lab.a.toFixed(1)}, ${lab.b.toFixed(1)})`;
+        refClassLabel.textContent = name || "Özel Renk";
+        refSwatch.style.background = hex;
+        refMetricsText.innerHTML = `HEX: ${hex}<br>RGB: ${r}, ${g}, ${b}<br>Lab: ${lab.L.toFixed(1)}, ${lab.a.toFixed(1)}, ${lab.b.toFixed(1)}`;
+        thresholdOut.textContent = `≤ ${state.threshold.toFixed(1)}`;
+        if (state.testImage) runAnalysis();
+      }
+
+      presetSelect.addEventListener("change", () => {
+        const val = presetSelect.value;
+        if (PRESETS[val]) {
+          const p = PRESETS[val];
+          const rgb = hexToRgb(p.hex);
+          state.refColor = { ...rgb, hex: p.hex.toUpperCase(), name: p.name };
+          refColorPicker.value = p.hex;
+          refClassInput.value = p.name;
+          updateReferenceDisplay();
+        }
+      });
+
+      refColorPicker.addEventListener("input", () => {
+        const hex = refColorPicker.value.toUpperCase();
+        const rgb = hexToRgb(hex);
+        presetSelect.value = "custom";
+        state.refColor = { ...rgb, hex, name: refClassInput.value.trim() || "Özel Renk" };
+        updateReferenceDisplay();
+      });
+
+      refClassInput.addEventListener("input", () => {
+        state.refColor.name = refClassInput.value.trim() || "Özel Renk";
+        refClassLabel.textContent = state.refColor.name;
+      });
+
+      thresholdSlider.addEventListener("input", () => {
+        state.threshold = parseFloat(thresholdSlider.value);
+        thresholdVal.textContent = state.threshold.toFixed(1);
+        updateReferenceDisplay();
+      });
+
+      deltaMethodSelect.addEventListener("change", () => {
+        state.method = deltaMethodSelect.value;
+        if (state.testImage) runAnalysis();
+      });
+
+      toggleKeyBtn.addEventListener("click", () => {
+        const isPass = apiKeyInput.type === "password";
+        apiKeyInput.type = isPass ? "text" : "password";
+        toggleKeyBtn.textContent = isPass ? "Gizle" : "Göster";
+      });
+
+      function loadImageFromFile(file, callback) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => callback(img);
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function computeAverageRgb(img, roi) {
+        const off = document.createElement("canvas");
+        off.width = img.width;
+        off.height = img.height;
+        const octx = off.getContext("2d");
+        octx.drawImage(img, 0, 0);
+        const rx = Math.max(0, Math.floor(roi.x));
+        const ry = Math.max(0, Math.floor(roi.y));
+        const rw = Math.max(1, Math.min(img.width - rx, Math.floor(roi.w)));
+        const rh = Math.max(1, Math.min(img.height - ry, Math.floor(roi.h)));
+        const data = octx.getImageData(rx, ry, rw, rh).data;
+        let sr = 0, sg = 0, sb = 0, count = 0;
+        for (let i = 0; i < data.length; i += 4) {
+          sr += data[i];
+          sg += data[i + 1];
+          sb += data[i + 2];
+          count++;
+        }
+        return {
+          r: sr / count,
+          g: sg / count,
+          b: sb / count,
+          pixels: count
+        };
+      }
+
+      refPhotoInput.addEventListener("change", () => {
+        const file = refPhotoInput.files[0];
+        if (!file) return;
+        loadImageFromFile(file, (img) => {
+          const roi = {
+            x: img.width * 0.35,
+            y: img.height * 0.35,
+            w: img.width * 0.30,
+            h: img.height * 0.30
+          };
+          let avg = computeAverageRgb(img, roi);
+          if (state.useCalib && state.calibGain) {
+            avg.r = Math.min(255, avg.r * state.calibGain.r);
+            avg.g = Math.min(255, avg.g * state.calibGain.g);
+            avg.b = Math.min(255, avg.b * state.calibGain.b);
+          }
+          const r = Math.round(avg.r), g = Math.round(avg.g), b = Math.round(avg.b);
+          const hex = rgbToHex(r, g, b);
+          presetSelect.value = "custom";
+          refColorPicker.value = hex;
+          refClassInput.value = "Referans Kart";
+          state.refColor = { r, g, b, hex, name: "Referans Kart" };
+          updateReferenceDisplay();
+          showToast("Referans renk kartından merkez örnek alındı.");
+        });
+      });
+
+      function applyWhiteReference(avg) {
+        const safe = (v) => Math.max(10, v);
+        state.calibGain = {
+          r: 255 / safe(avg.r),
+          g: 255 / safe(avg.g),
+          b: 255 / safe(avg.b),
+          raw: { r: Math.round(avg.r), g: Math.round(avg.g), b: Math.round(avg.b) }
+        };
+        state.useCalib = true;
+        useCalibCheckbox.disabled = false;
+        useCalibCheckbox.checked = true;
+        calibInfo.innerHTML = `Beyaz nokta RGB(${state.calibGain.raw.r}, ${state.calibGain.raw.g}, ${state.calibGain.raw.b}) → Kazanç: <strong>${state.calibGain.r.toFixed(2)}x, ${state.calibGain.g.toFixed(2)}x, ${state.calibGain.b.toFixed(2)}x</strong>`;
+        if (state.testImage) runAnalysis();
+      }
+
+      whiteRefInput.addEventListener("change", () => {
+        const file = whiteRefInput.files[0];
+        if (!file) return;
+        loadImageFromFile(file, (img) => {
+          const roi = { x: img.width * 0.3, y: img.height * 0.3, w: img.width * 0.4, h: img.height * 0.4 };
+          const avg = computeAverageRgb(img, roi);
+          applyWhiteReference(avg);
+          showToast("Beyaz kağıt ışık kalibrasyonu uygulandı.");
+        });
+      });
+
+      pickWhiteFromTestBtn.addEventListener("click", () => {
+        if (!state.testImage) {
+          showToast("Önce test fotoğrafı yükleyin.");
+          return;
+        }
+        state.pickingWhiteMode = true;
+        showToast("Fotoğraf üzerinde beyaz kağıt alanını sürükleyip seçin.");
+      });
+
+      resetCalibBtn.addEventListener("click", () => {
+        state.calibGain = null;
+        state.useCalib = false;
+        whiteRefInput.value = "";
+        useCalibCheckbox.checked = false;
+        useCalibCheckbox.disabled = true;
+        calibInfo.textContent = "Kalibrasyon yok (Ham RGB kullanılıyor).";
+        if (state.testImage) runAnalysis();
+      });
+
+      useCalibCheckbox.addEventListener("change", () => {
+        state.useCalib = useCalibCheckbox.checked;
+        if (state.testImage) runAnalysis();
+      });
+
+      function handleTestFile(file) {
+        if (!file) return;
+        state.testFileName = file.name;
+        loadImageFromFile(file, (img) => {
+          state.testImage = img;
+          setDefaultRoi();
+          canvasPlaceholder.classList.add("hidden");
+          previewCanvas.classList.remove("hidden");
+          resetRoiBtn.disabled = false;
+          analyzeBtn.disabled = false;
+          geminiBtn.disabled = false;
+          drawCanvas();
+          runAnalysis();
+        });
+      }
+
+      function setDefaultRoi() {
+        if (!state.testImage) return;
+        const w = state.testImage.width;
+        const h = state.testImage.height;
+        state.roi = {
+          x: Math.round(w * 0.35),
+          y: Math.round(h * 0.35),
+          w: Math.max(10, Math.round(w * 0.30)),
+          h: Math.max(10, Math.round(h * 0.30))
+        };
+      }
+
+      function drawCanvas() {
+        if (!state.testImage) return;
+        const img = state.testImage;
+        previewCanvas.width = img.width;
+        previewCanvas.height = img.height;
+        ctx.clearRect(0, 0, img.width, img.height);
+        ctx.drawImage(img, 0, 0);
+
+        if (state.roi) {
+          const { x, y, w, h } = state.roi;
+          ctx.save();
+          ctx.strokeStyle = state.pickingWhiteMode ? "#38bdf8" : "#22c55e";
+          ctx.lineWidth = Math.max(2, Math.round(Math.min(img.width, img.height) * 0.006));
+          ctx.strokeRect(x, y, w, h);
+          ctx.fillStyle = state.pickingWhiteMode ? "rgba(56, 189, 248, 0.18)" : "rgba(34, 197, 94, 0.15)";
+          ctx.fillRect(x, y, w, h);
+          ctx.restore();
+          roiInfo.textContent = `ROI: (${x}, ${y}) · ${w}×${h} px`;
+        }
+      }
+
+      dropzone.addEventListener("click", () => testImageInput.click());
+      testImageInput.addEventListener("change", () => {
+        if (testImageInput.files[0]) handleTestFile(testImageInput.files[0]);
+      });
+      dropzone.addEventListener("dragover", (e) => { e.preventDefault(); dropzone.classList.add("dragover"); });
+      dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+      dropzone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        dropzone.classList.remove("dragover");
+        if (e.dataTransfer.files[0]) handleTestFile(e.dataTransfer.files[0]);
+      });
+
+      resetRoiBtn.addEventListener("click", () => {
+        state.pickingWhiteMode = false;
+        setDefaultRoi();
+        drawCanvas();
+        runAnalysis();
+      });
+
+      function getCanvasPoint(evt) {
+        const rect = previewCanvas.getBoundingClientRect();
+        const scaleX = previewCanvas.width / rect.width;
+        const scaleY = previewCanvas.height / rect.height;
+        return {
+          x: Math.max(0, Math.min(previewCanvas.width, (evt.clientX - rect.left) * scaleX)),
+          y: Math.max(0, Math.min(previewCanvas.height, (evt.clientY - rect.top) * scaleY))
+        };
+      }
+
+      previewCanvas.addEventListener("mousedown", (e) => {
+        if (!state.testImage) return;
+        state.dragging = true;
+        state.dragStart = getCanvasPoint(e);
+      });
+
+      window.addEventListener("mousemove", (e) => {
+        if (!state.dragging || !state.dragStart) return;
+        const pt = getCanvasPoint(e);
+        const x = Math.round(Math.min(state.dragStart.x, pt.x));
+        const y = Math.round(Math.min(state.dragStart.y, pt.y));
+        const w = Math.max(4, Math.round(Math.abs(pt.x - state.dragStart.x)));
+        const h = Math.max(4, Math.round(Math.abs(pt.y - state.dragStart.y)));
+        state.roi = { x, y, w, h };
+        drawCanvas();
+      });
+
+      window.addEventListener("mouseup", () => {
+        if (!state.dragging) return;
+        state.dragging = false;
+        if (state.pickingWhiteMode) {
+          const avg = computeAverageRgb(state.testImage, state.roi);
+          state.pickingWhiteMode = false;
+          setDefaultRoi();
+          drawCanvas();
+          applyWhiteReference(avg);
+          showToast("Seçilen beyaz alana göre kalibrasyon yapıldı.");
+        } else {
+          runAnalysis();
+        }
+      });
+
+      function runAnalysis() {
+        if (!state.testImage || !state.roi) return;
+        const rawAvg = computeAverageRgb(state.testImage, state.roi);
+        let r = rawAvg.r, g = rawAvg.g, b = rawAvg.b;
+
+        if (state.useCalib && state.calibGain) {
+          r = Math.min(255, Math.max(0, r * state.calibGain.r));
+          g = Math.min(255, Math.max(0, g * state.calibGain.g));
+          b = Math.min(255, Math.max(0, b * state.calibGain.b));
+        }
+
+        const rInt = Math.round(r), gInt = Math.round(g), bInt = Math.round(b);
+        const hex = rgbToHex(rInt, gInt, bInt);
+        const measuredLab = rgbToLab(rInt, gInt, bInt);
+        const refLab = rgbToLab(state.refColor.r, state.refColor.g, state.refColor.b);
+
+        const dE = state.method === "ciede2000"
+          ? deltaE2000(refLab, measuredLab)
+          : deltaE76(refLab, measuredLab);
+
+        const isOk = dE <= state.threshold;
+        const confidence = Math.max(0, Math.min(100, 100 - (dE / (state.threshold * 2)) * 100));
+
+        decisionBanner.className = "decision-banner " + (isOk ? "ok" : "nok");
+        decisionBadge.textContent = isOk ? "OK" : "NOK";
+        deltaEOut.textContent = `${dE.toFixed(2)} (${state.method === "ciede2000" ? "ΔE₀₀" : "ΔE*ab"})`;
+        confidenceOut.textContent = `%${confidence.toFixed(1)}`;
+        thresholdOut.textContent = `≤ ${state.threshold.toFixed(1)}`;
+
+        measuredSwatch.style.background = hex;
+        const rawNote = state.useCalib ? ` (Ham: ${Math.round(rawAvg.r)},${Math.round(rawAvg.g)},${Math.round(rawAvg.b)})` : "";
+        measuredMetricsText.innerHTML = `HEX: ${hex}<br>RGB: ${rInt}, ${gInt}, ${bInt}${rawNote}<br>Lab: ${measuredLab.L.toFixed(1)}, ${measuredLab.a.toFixed(1)}, ${measuredLab.b.toFixed(1)}`;
+
+        const dL = measuredLab.L - refLab.L;
+        const da = measuredLab.a - refLab.a;
+        const db = measuredLab.b - refLab.b;
+        const fmtSign = (v) => (v >= 0 ? "+" : "") + v.toFixed(1);
+        dLOut.textContent = fmtSign(dL);
+        daOut.textContent = fmtSign(da);
+        dbOut.textContent = fmtSign(db);
+
+        state.lastResult = {
+          fileName: state.testFileName || "test_gorsel.png",
+          status: isOk ? "OK" : "NOK",
+          deltaE: dE,
+          hex,
+          rgb: [rInt, gInt, bInt],
+          lab: measuredLab
+        };
+        addToTableBtn.disabled = false;
+      }
+
+      analyzeBtn.addEventListener("click", runAnalysis);
+
+      function getRoiBase64() {
+        const { x, y, w, h } = state.roi;
+        const crop = document.createElement("canvas");
+        crop.width = w;
+        crop.height = h;
+        const cctx = crop.getContext("2d");
+        cctx.drawImage(state.testImage, x, y, w, h, 0, 0, w, h);
+        return crop.toDataURL("image/jpeg", 0.9).split(",")[1];
+      }
+
+      geminiBtn.addEventListener("click", async () => {
+        const key = apiKeyInput.value.trim();
+        if (!key) {
+          geminiResultBox.className = "gemini-box error";
+          geminiResultBox.textContent = "Lütfen üst alana geçerli bir Gemini API anahtarı girin.";
+          return;
+        }
+        if (!state.testImage || !state.lastResult) {
+          showToast("Önce fotoğraf yükleyip analiz edin.");
+          return;
+        }
+
+        geminiBtn.disabled = true;
+        geminiBtn.textContent = "Sorgulanıyor...";
+        geminiResultBox.className = "gemini-box";
+        geminiResultBox.textContent = "Gemini API'den ikinci görüş alınıyor...";
+
+        const model = modelSelect.value;
+        const promptText = `Bu görüntü bir kalite kontrol renk analizi test bölgesidir (ROI).
+Referans sınıfı: "${state.refColor.name}" (HEX ${state.refColor.hex}).
+JavaScript ΔE ölçümü: ${state.lastResult.deltaE.toFixed(2)} (${state.lastResult.status}).
+Lütfen Türkçe ve çok kısa 3 satırla yanıt ver:
+1) Algılanan Renk Adı: ...
+2) İkinci Görüş Kararı (OK veya NOK): ...
+3) Kısa Açıklama (ton/ışık/sapma): ...`;
+
+        try {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+          const res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{
+                parts: [
+                  { text: promptText },
+                  { inline_data: { mime_type: "image/jpeg", data: getRoiBase64() } }
+                ]
+              }]
+            })
+          });
+
+          const data = await res.json();
+          if (!res.ok) {
+            throw new Error(data.error ? data.error.message : `HTTP ${res.status}`);
+          }
+          const text = data.candidates?.[0]?.content?.parts?.[0]?.text || "Yanıt metni alınamadı.";
+          geminiResultBox.className = "gemini-box";
+          geminiResultBox.innerHTML = text.replace(/\n/g, "<br>");
+        } catch (err) {
+          geminiResultBox.className = "gemini-box error";
+          geminiResultBox.textContent = "Gemini API Hatası: " + err.message;
+        } finally {
+          geminiBtn.disabled = false;
+          geminiBtn.textContent = "Gemini ile İkinci Görüş Al";
+        }
+      });
+
+      function renderTestTable() {
+        if (state.testRows.length === 0) {
+          testTableBody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--muted);">Henüz test kaydı eklenmedi.</td></tr>`;
+          accuracyBadge.textContent = "Doğruluk: 0 / 0 (—)";
+          exportCsvBtn.disabled = true;
+          clearTableBtn.disabled = true;
+          return;
+        }
+        let correctCount = 0;
+        testTableBody.innerHTML = "";
+        state.testRows.forEach((row, idx) => {
+          if (row.isCorrect) correctCount++;
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td>${idx + 1}</td>
+            <td title="${row.fileName}">${row.fileName.length > 18 ? row.fileName.slice(0, 16) + "…" : row.fileName}</td>
+            <td><span class="${row.expected === "OK" ? "pill-ok" : "pill-nok"}">${row.expected}</span></td>
+            <td><span class="${row.system === "OK" ? "pill-ok" : "pill-nok"}">${row.system}</span></td>
+            <td class="mono">${row.deltaE.toFixed(2)}</td>
+            <td><strong>${row.isCorrect ? "Evet" : "Hayır"}</strong></td>
+            <td><button type="button" class="btn btn-secondary btn-sm" data-del="${idx}">Sil</button></td>
+          `;
+          testTableBody.appendChild(tr);
+        });
+
+        const pct = ((correctCount / state.testRows.length) * 100).toFixed(1);
+        accuracyBadge.textContent = `Doğruluk: ${correctCount} / ${state.testRows.length} (%${pct})`;
+        exportCsvBtn.disabled = false;
+        clearTableBtn.disabled = false;
+      }
+
+      testTableBody.addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-del]");
+        if (!btn) return;
+        const idx = parseInt(btn.getAttribute("data-del"), 10);
+        state.testRows.splice(idx, 1);
+        renderTestTable();
+      });
+
+      addToTableBtn.addEventListener("click", () => {
+        if (!state.lastResult) return;
+        const expected = expectedSelect.value;
+        const system = state.lastResult.status;
+        state.testRows.push({
+          fileName: state.lastResult.fileName,
+          expected,
+          system,
+          deltaE: state.lastResult.deltaE,
+          isCorrect: expected === system
+        });
+        renderTestTable();
+        showToast("Test sonucu doğruluk tablosuna eklendi.");
+      });
+
+      clearTableBtn.addEventListener("click", () => {
+        state.testRows = [];
+        renderTestTable();
+      });
+
+      exportCsvBtn.addEventListener("click", () => {
+        const header = "No,Fotograf,Beklenen,Sistem_Sonucu,Delta_E,Dogru_mu\n";
+        const body = state.testRows.map((r, i) =>
+          `${i + 1},"${r.fileName.replace(/"/g, '""')}",${r.expected},${r.system},${r.deltaE.toFixed(2)},${r.isCorrect ? "Evet" : "Hayır"}`
+        ).join("\n");
+        const blob = new Blob(["\uFEFF" + header + body], { type: "text/csv;charset=utf-8;" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "senaryo_d_dogruluk_tablosu.csv";
+        a.click();
+        URL.revokeObjectURL(a.href);
+      });
+
+      updateReferenceDisplay();
+    })();
+  </script>
+</body>
+</html>
